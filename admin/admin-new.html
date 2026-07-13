@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fotoprojekt</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 50%, #0a0a0a 100%);
+      color: #f5f5f5;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .admin-container {
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(196, 30, 58, 0.2), rgba(139, 21, 56, 0.1));
+      border: 2px solid #C41E3A;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      color: #C41E3A;
+      font-size: 2rem;
+    }
+
+    .back-link {
+      background: rgba(196, 30, 58, 0.2);
+      border: 1px solid #C41E3A;
+      color: #f5f5f5;
+      padding: 10px 20px;
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+      background: #C41E3A;
+    }
+
+    .admin-sections {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .section-project {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+
+    .section-download {
+      grid-column: 1 / -1;
+      order: 4;
+    }
+
+    .section-images {
+      grid-column: 1 / -1;
+      order: 2;
+    }
+
+    .section {
+      background: linear-gradient(135deg, rgba(26, 26, 26, 0.9), rgba(10, 10, 10, 0.95));
+      border: 2px solid rgba(196, 30, 58, 0.3);
+      border-radius: 8px;
+      padding: 25px;
+      min-width: 0;
+    }
+
+    .section h2 {
+      color: #C41E3A;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      border-bottom: 2px solid #C41E3A;
+      padding-bottom: 10px;
+    }
+
+    /* Kategorie Management */
+    .categories-list {
+      list-style: none;
+    }
+
+    .category-item {
+      background: rgba(196, 30, 58, 0.1);
+      border: 1px solid rgba(196, 30, 58, 0.3);
+      border-radius: 4px;
+      padding: 15px;
+      margin-bottom: 10px;
+      cursor: move;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .category-item:hover {
+      background: rgba(196, 30, 58, 0.2);
+      transform: translateX(5px);
+    }
+
+    .category-item.dragging {
+      opacity: 0.5;
+      background: rgba(196, 30, 58, 0.05);
+    }
+
+    .category-item.drag-over {
+      background: rgba(196, 30, 58, 0.3);
+      border: 2px solid #C41E3A;
+    }
+
+    .category-label {
+      flex: 1;
+      font-weight: 500;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .category-label:hover {
+      color: #C41E3A;
+    }
+
+    .category-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid #C41E3A;
+      color: #f5f5f5;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .category-input:focus {
+      outline: none;
+      background: rgba(196, 30, 58, 0.1);
+    }
+
+    .category-handle {
+      color: #C41E3A;
+      margin-right: 15px;
+      font-size: 1.2rem;
+    }
+
+    .category-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-small {
+      background: rgba(196, 30, 58, 0.2);
+      border: 1px solid #C41E3A;
+      color: #f5f5f5;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-small:hover {
+      background: #C41E3A;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #C41E3A;
+      font-weight: 500;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(196, 30, 58, 0.3);
+      border-radius: 4px;
+      color: #f5f5f5;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #C41E3A;
+      background: rgba(196, 30, 58, 0.1);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: #C41E3A;
+      border: none;
+      color: #f5f5f5;
+      padding: 12px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn-primary:hover {
+      background: #8B1538;
+      box-shadow: 0 0 20px rgba(196, 30, 58, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background: rgba(220, 50, 50, 0.2);
+      border: 1px solid #dc3232;
+      color: #dc3232;
+    }
+
+    .btn-danger:hover {
+      background: #dc3232;
+      color: #f5f5f5;
+    }
+
+    .btn-success {
+      background: rgba(100, 200, 100, 0.2);
+      border: 1px solid #64c864;
+      color: #64c864;
+    }
+
+    .btn-success:hover {
+      background: #64c864;
+      color: #1a1a1a;
+    }
+
+    /* Messages */
+    .message {
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.success {
+      background: rgba(100, 200, 100, 0.2);
+      border: 1px solid #64c864;
+      color: #64c864;
+    }
+
+    .message.error {
+      background: rgba(220, 50, 50, 0.2);
+      border: 1px solid #dc3232;
+      color: #dc3232;
+    }
+
+    .status-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .status-pill {
+      border: 1px solid rgba(196, 30, 58, 0.4);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      background: rgba(196, 30, 58, 0.12);
+    }
+
+    .status-pill.ok {
+      border-color: rgba(100, 200, 100, 0.6);
+      color: #8ee08e;
+      background: rgba(100, 200, 100, 0.12);
+    }
+
+    .status-pill.warn {
+      border-color: rgba(230, 180, 90, 0.7);
+      color: #ffd27a;
+      background: rgba(230, 180, 90, 0.12);
+    }
+
+    .status-list {
+      margin-top: 10px;
+      max-height: 180px;
+      overflow: auto;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .inline-row .btn-primary {
+      width: auto;
+      margin-top: 0;
+    }
+
+    .muted-note {
+      color: #999;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .inline-row-label {
+      margin: 0;
+      color: #f5f5f5;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .image-editor {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(196, 30, 58, 0.35);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .image-editor[hidden] {
+      display: none;
+    }
+
+    .image-editor-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .image-editor-stage {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+      min-height: 180px;
+    }
+
+    .image-editor-stage.is-cropping {
+      cursor: crosshair;
+    }
+
+    .image-editor-stage canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 420px;
+      object-fit: contain;
+    }
+
+    .image-crop-box {
+      position: absolute;
+      border: 2px dashed rgba(245, 245, 245, 0.95);
+      background: rgba(196, 30, 58, 0.18);
+      pointer-events: none;
+    }
+
+    .image-editor-controls {
+      display: grid;
+      gap: 8px;
+    }
+
+    .image-editor-controls label {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 10px;
+      align-items: center;
+      color: #f5f5f5;
+      font-weight: 400;
+    }
+
+    .image-editor-controls input[type="range"] {
+      width: 100%;
+    }
+
+    .image-editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .image-editor-actions .btn-primary {
+      width: auto;
+      margin-top: 0;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    #toggle-crop-mode.is-active {
+      background: rgba(100, 200, 100, 0.25);
+      border: 1px solid rgba(100, 200, 100, 0.7);
+      color: #9ef49e;
+    }
+
+    .image-editor-note {
+      margin-top: 10px;
+      color: rgba(245, 245, 245, 0.8);
+      font-size: 0.82rem;
+    }
+
+    .upload-selection-list {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      min-height: 48px;
+      max-height: 220px;
+      overflow: auto;
+      font-size: 0.85rem;
+      color: #ddd;
+    }
+
+    .upload-selection-item {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .upload-selection-item:last-child {
+      border-bottom: none;
+    }
+
+    .upload-selection-item img {
+      width: 42px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .upload-selection-item-header {
+      display: grid;
+      grid-template-columns: 42px 1fr 20px;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+      padding: 8px;
+      margin: 0 -8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .upload-selection-item-header:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .upload-selection-item-toggle {
+      color: #C41E3A;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      transition: transform 0.2s;
+    }
+
+    .upload-selection-item.expanded .upload-selection-item-toggle {
+      transform: rotate(180deg);
+    }
+
+    .upload-selection-item-fields {
+      display: none;
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .upload-selection-item.expanded .upload-selection-item-fields {
+      display: grid;
+      gap: 8px;
+    }
+
+    .upload-selection-item-fields input,
+    .upload-selection-item-fields textarea,
+    .upload-selection-item-fields select {
+      width: 100%;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(196, 30, 58, 0.3);
+      border-radius: 3px;
+      color: #f5f5f5;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .upload-selection-item-fields input:focus,
+    .upload-selection-item-fields textarea:focus,
+    .upload-selection-item-fields select:focus {
+      outline: none;
+      border-color: #C41E3A;
+      background: rgba(196, 30, 58, 0.1);
+    }
+
+    .upload-selection-item-fields textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    /* Fotogalerie */
+    .photos-gallery {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .gallery-item {
+      position: relative;
+      cursor: pointer;
+      border: 1px solid rgba(196, 30, 58, 0.3);
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .gallery-item:hover {
+      border-color: #C41E3A;
+      box-shadow: 0 0 8px rgba(196, 30, 58, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .gallery-item-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-item-info {
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .gallery-item-title {
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #f5f5f5;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+
+    .gallery-item-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .gallery-item-tag {
+      display: inline-block;
+      background: rgba(196, 30, 58, 0.6);
+      color: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 0.75rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #1a1a1a;
+      border: 1px solid rgba(196, 30, 58, 0.5);
+      border-radius: 8px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-bottom: 1px solid rgba(196, 30, 58, 0.3);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: #C41E3A;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #f5f5f5;
+      font-size: 1.8rem;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: #C41E3A;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-body .form-group {
+      margin-bottom: 15px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      padding: 15px;
+      border-top: 1px solid rgba(196, 30, 58, 0.3);
+      justify-content: flex-end;
+    }
+
+    .modal-footer button {
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f5f5f5;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Tag-Chips im Modal */
+    #modal-tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .modal-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(196, 30, 58, 0.6);
+      color: #f5f5f5;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .modal-tag-chip button {
+      background: none;
+      border: none;
+      color: #f5f5f5;
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .modal-tag-chip button:hover {
+      color: #fff;
+    }
+
+    .log-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .log-card {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .log-card h3 {
+      margin-bottom: 8px;
+      color: #f5f5f5;
+      font-size: 1rem;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .log-table th,
+    .log-table td {
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 5px;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    .log-table th {
+      color: #C41E3A;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .consent-tags {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.75rem;
+      color: #ddd;
+    }
+
+    /* Responsive */
+    @media (max-width: 1240px) {
+      .admin-sections {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .section-project,
+      .section-download,
+      .section-images {
+        grid-column: auto;
+      }
+
+      .section-images {
+        grid-column: 1 / -1;
+      }
+
+      .photos-gallery {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .admin-sections {
+        grid-template-columns: 1fr;
+      }
+
+      .section-project,
+      .section-download,
+      .section-images {
+        grid-column: auto;
+      }
+
+      .photos-gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      header {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .photos-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <header>
+      <h1>Fotoprojekt Admin Panel</h1>
+      <a href="../" class="back-link">← Zurück zur Website</a>
+    </header>
+
+    <div class="admin-sections">
+      <div class="section section-project">
+        <h2>⚙️ Projektverwaltung</h2>
+        <p class="muted-note">
+          Aktuelles Projekt auf Null setzen.
+        </p>
+
+        <div id="message-site-config" class="message"></div>
+
+        <fieldset class="form-group" style="border: 1px solid rgba(220, 50, 50, 0.45); border-radius: 6px; padding: 12px; margin-top: 14px;">
+          <legend style="color: #dc3232;">Projekt auf Null setzen</legend>
+          <p class="muted-note" style="margin-bottom: 10px;">
+            Loescht alle Fotos, Tags und Bilddateien des aktuell aktiven Projekts. Dieser Schritt kann nicht rueckgaengig gemacht werden.
+          </p>
+          <button class="btn-primary btn-danger" id="reset-project-data" type="button">Aktuelles Projekt loeschen und neu starten</button>
+        </fieldset>
+      </div>
+
+      <!-- Einheitliche Bilderverwaltung -->
+      <div class="section section-images">
+        <h2>📸 Bilderverwaltung</h2>
+        <p class="muted-note">
+          Upload, automatische Vorschau-Erzeugung (WebP) und Tag-Verwaltung in einer Stelle.
+        </p>
+        
+        <div id="message-photos" class="message"></div>
+
+        <!-- Upload Bereich -->
+        <fieldset class="form-group" style="border: 2px dashed rgba(196, 30, 58, 0.5); border-radius: 4px; padding: 15px; margin-bottom: 20px;">
+          <legend style="color: #C41E3A;">📁 Bilder hochladen</legend>
+          
+          <div class="form-group">
+            <label for="photo-file">Bilddatei(en) auswaehlen (JPG/JPEG)</label>
+            <input type="file" id="photo-file" accept=".jpg,.jpeg,image/jpeg" multiple>
+            <small style="color: #999;">Mehrfachauswahl möglich - Klick auf Bild zum Bearbeiten</small>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="protect-original">
+              Original geschützt speichern (zusätzlich zur WebP-Vorschau)
+            </label>
+          </div>
+
+          <div id="image-editor" class="image-editor" hidden>
+            <div class="image-editor-layout">
+              <div id="image-editor-stage" class="image-editor-stage">
+                <canvas id="image-editor-canvas"></canvas>
+                <div id="image-crop-box" class="image-crop-box" hidden></div>
+              </div>
+
+              <div class="image-editor-controls">
+                <label for="image-brightness"><span>Helligkeit</span><input id="image-brightness" type="range" min="-100" max="100" value="0"></label>
+                <label for="image-contrast"><span>Kontrast</span><input id="image-contrast" type="range" min="-100" max="100" value="0"></label>
+                <label for="image-saturation"><span>Saettigung</span><input id="image-saturation" type="range" min="-100" max="100" value="0"></label>
+              </div>
+            </div>
+
+            <div class="image-editor-actions">
+              <button class="btn-primary" id="toggle-crop-mode" type="button">Zuschneiden</button>
+              <button class="btn-primary" id="apply-crop" type="button" disabled>Zuschneiden anwenden</button>
+              <button class="btn-primary" id="reset-image-editor" type="button">Bearbeitung zuruecksetzen</button>
+            </div>
+            <p id="image-editor-note" class="image-editor-note">Aenderungen werden nur auf den neuen Upload angewendet.</p>
+          </div>
+
+          <div class="form-group">
+            <label>Ausgewaehlte Dateien</label>
+            <div id="upload-selection-list" class="upload-selection-list">Noch keine Dateien ausgewaehlt.</div>
+          </div>
+
+          <button class="btn-primary" id="add-photo">Fotos hochladen</button>
+        </fieldset>
+
+        <!-- Fotogalerie mit Inline-Editing -->
+        <fieldset class="form-group" style="border: 2px dashed rgba(196, 30, 58, 0.3); border-radius: 4px; padding: 15px;">
+          <legend style="color: #C41E3A;">🖼️ Fotogalerie</legend>
+          <p class="muted-note">Klick auf ein Foto, um Tags zu editieren oder weitere Optionen zu nutzen.</p>
+          <div id="photos-gallery" class="photos-gallery">
+            <p style="text-align: center; color: #999; padding: 20px;">Keine Fotos vorhanden.</p>
+          </div>
+          <div class="inline-row" style="margin-top: 12px;">
+            <button class="btn-primary" id="refresh-photos-gallery" type="button">🔄 Galerie aktualisieren</button>
+          </div>
+        </fieldset>
+
+        <!-- Photo Editor Modal -->
+        <div id="photo-editor-modal" class="modal" style="display: none;">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 id="modal-photo-title">Foto bearbeiten</h3>
+              <button class="modal-close" onclick="document.getElementById('photo-editor-modal').style.display='none'">×</button>
+            </div>
+            <div class="modal-body">
+              <div id="modal-photo-preview" style="text-align: center; margin-bottom: 20px;">
+                <img src="" alt="Foto" style="max-width: 100%; max-height: 400px; border-radius: 4px;">
+              </div>
+              <div class="form-group">
+                <label for="modal-photo-title-input">Titel</label>
+                <input type="text" id="modal-photo-title-input" placeholder="Fototitel">
+              </div>
+              <div class="form-group">
+                <label for="modal-photo-description">Beschreibung</label>
+                <textarea id="modal-photo-description" placeholder="Beschreibe das Foto..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Tags</label>
+                <div id="modal-tags-container" style="margin-bottom: 10px;">
+                  <!-- Vorhandene Tags werden hier angezeigt -->
+                </div>
+                <input type="text" id="modal-photo-tags" list="photo-tags-suggestions" placeholder="Neues Tag eingeben und Enter drücken">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn-primary" id="modal-save-photo" type="button">💾 Speichern</button>
+              <button class="btn-primary btn-danger" id="modal-delete-photo" type="button">🗑️ Foto löschen</button>
+              <button class="btn-secondary" onclick="document.getElementById('photo-editor-modal').style.display='none'" type="button">Schließen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section section-download">
+        <h2>🧾 Download-Dokumentation</h2>
+        <p class="muted-note">
+          Rechtliche Einwilligungen, versendete Codes und verifizierte Downloads pro Anfrage.
+        </p>
+
+        <div id="message-download-logs" class="message"></div>
+
+        <div class="inline-row">
+          <button class="btn-primary" id="refresh-download-logs" type="button">Logs aktualisieren</button>
+        </div>
+
+        <div id="download-log-summary" class="status-row"></div>
+
+        <div class="inline-row" style="margin-top: 12px; gap: 10px; flex-wrap: wrap;">
+          <button class="btn-secondary" id="download-download-logs" type="button">Tabelle herunterladen</button>
+        </div>
+
+        <div class="log-grid">
+          <div class="log-card">
+            <h3>Einwilligungen & Codeversand</h3>
+            <div id="download-consent-table-wrap" class="status-list">Noch nicht geladen.</div>
+          </div>
+
+          <div class="log-card">
+            <h3>Verifizierte Downloads</h3>
+            <div id="download-success-table-wrap" class="status-list">Noch nicht geladen.</div>
+          </div>
+
+          <div class="log-card">
+            <h3>Offene/ausstehende Codes</h3>
+            <div id="download-pending-table-wrap" class="status-list">Noch nicht geladen.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="photo-tags-suggestions"></datalist>
+
+  <script src="../js/data.js"></script>
+  <script>
+    let siteConfigCache = null;
+
+    function sanitizeProjectKey(input) {
+      return (input || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    }
+
+    const imageEditor = document.getElementById('image-editor');
+    const imageEditorStage = document.getElementById('image-editor-stage');
+    const imageEditorCanvas = document.getElementById('image-editor-canvas');
+    const imageCropBox = document.getElementById('image-crop-box');
+    const imageBrightness = document.getElementById('image-brightness');
+    const imageContrast = document.getElementById('image-contrast');
+    const imageSaturation = document.getElementById('image-saturation');
+    const toggleCropModeButton = document.getElementById('toggle-crop-mode');
+    const applyCropButton = document.getElementById('apply-crop');
+    const resetImageEditorButton = document.getElementById('reset-image-editor');
+    const imageEditorNote = document.getElementById('image-editor-note');
+    const photoFileInput = document.getElementById('photo-file');
+    const uploadSelectionList = document.getElementById('upload-selection-list');
+    const photoTagsSuggestions = document.getElementById('photo-tags-suggestions');
+    let photosCache = [];
+    let currentEditingPhoto = null;
+    let uploadSelectionObjectUrls = [];
+    let uploadMetadata = {};
+    let lastDownloadLogPayload = null;
+
+    let editorSourceCanvas = null;
+    let editorOriginalCanvas = null;
+    let imageEditorObjectUrl = '';
+    let imageEditorDirty = false;
+    let cropModeActive = false;
+    let cropDragStart = null;
+    let cropSelection = null;
+
+    function setImageEditorNote(text) {
+      if (imageEditorNote) {
+        imageEditorNote.textContent = text;
+      }
+    }
+
+    function setImageEditorDirty(isDirty) {
+      imageEditorDirty = Boolean(isDirty);
+      if (imageEditorDirty) {
+        setImageEditorNote('Bearbeitetes Bild wird beim Upload verwendet.');
+      } else {
+        setImageEditorNote('Aenderungen werden nur auf den neuen Upload angewendet.');
+      }
+    }
+
+    function cloneCanvas(sourceCanvas) {
+      const canvas = document.createElement('canvas');
+      canvas.width = sourceCanvas.width;
+      canvas.height = sourceCanvas.height;
+      canvas.getContext('2d').drawImage(sourceCanvas, 0, 0);
+      return canvas;
+    }
+
+    function resetCropUi() {
+      cropModeActive = false;
+      cropDragStart = null;
+      cropSelection = null;
+      if (imageEditorStage) {
+        imageEditorStage.classList.remove('is-cropping');
+      }
+      if (toggleCropModeButton) {
+        toggleCropModeButton.classList.remove('is-active');
+      }
+      if (applyCropButton) {
+        applyCropButton.disabled = true;
+      }
+      if (imageCropBox) {
+        imageCropBox.hidden = true;
+      }
+    }
+
+    function resetImageEditor({ clearSource = true } = {}) {
+      if (imageEditorObjectUrl) {
+        URL.revokeObjectURL(imageEditorObjectUrl);
+        imageEditorObjectUrl = '';
+      }
+
+      if (clearSource) {
+        editorSourceCanvas = null;
+        editorOriginalCanvas = null;
+      }
+
+      imageBrightness.value = '0';
+      imageContrast.value = '0';
+      imageSaturation.value = '0';
+      resetCropUi();
+      setImageEditorDirty(false);
+
+      if (clearSource && imageEditor) {
+        imageEditor.hidden = true;
+      }
+    }
+
+    function drawImageEditor() {
+      if (!editorSourceCanvas || !imageEditorCanvas) {
+        return;
+      }
+
+      const ctx = imageEditorCanvas.getContext('2d');
+      const brightness = Number(imageBrightness.value || 0);
+      const contrast = Number(imageContrast.value || 0);
+      const saturation = Number(imageSaturation.value || 0);
+
+      imageEditorCanvas.width = editorSourceCanvas.width;
+      imageEditorCanvas.height = editorSourceCanvas.height;
+      ctx.clearRect(0, 0, imageEditorCanvas.width, imageEditorCanvas.height);
+      ctx.filter = `brightness(${100 + brightness}%) contrast(${100 + contrast}%) saturate(${100 + saturation}%)`;
+      ctx.drawImage(editorSourceCanvas, 0, 0);
+      ctx.filter = 'none';
+    }
+
+    function updateCropBox() {
+      if (!imageCropBox || !imageEditorCanvas || !cropSelection) {
+        return;
+      }
+
+      const canvasRect = imageEditorCanvas.getBoundingClientRect();
+      const stageRect = imageEditorStage.getBoundingClientRect();
+      const x = Math.min(cropSelection.x1, cropSelection.x2);
+      const y = Math.min(cropSelection.y1, cropSelection.y2);
+      const width = Math.abs(cropSelection.x2 - cropSelection.x1);
+      const height = Math.abs(cropSelection.y2 - cropSelection.y1);
+
+      imageCropBox.hidden = width < 4 || height < 4;
+      imageCropBox.style.left = `${canvasRect.left - stageRect.left + x}px`;
+      imageCropBox.style.top = `${canvasRect.top - stageRect.top + y}px`;
+      imageCropBox.style.width = `${width}px`;
+      imageCropBox.style.height = `${height}px`;
+      applyCropButton.disabled = imageCropBox.hidden;
+    }
+
+    function getCanvasPoint(event) {
+      const rect = imageEditorCanvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, event.clientX - rect.left));
+      const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+      return { x, y };
+    }
+
+    function applyCropSelection() {
+      if (!editorSourceCanvas || !cropSelection || !imageEditorCanvas) {
+        return;
+      }
+
+      const rect = imageEditorCanvas.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) {
+        return;
+      }
+
+      const scaleX = editorSourceCanvas.width / rect.width;
+      const scaleY = editorSourceCanvas.height / rect.height;
+      const x = Math.round(Math.min(cropSelection.x1, cropSelection.x2) * scaleX);
+      const y = Math.round(Math.min(cropSelection.y1, cropSelection.y2) * scaleY);
+      const width = Math.round(Math.abs(cropSelection.x2 - cropSelection.x1) * scaleX);
+      const height = Math.round(Math.abs(cropSelection.y2 - cropSelection.y1) * scaleY);
+
+      if (width < 8 || height < 8) {
+        return;
+      }
+
+      const cropped = document.createElement('canvas');
+      cropped.width = width;
+      cropped.height = height;
+      cropped.getContext('2d').drawImage(editorSourceCanvas, x, y, width, height, 0, 0, width, height);
+      editorSourceCanvas = cropped;
+
+      resetCropUi();
+      setImageEditorDirty(true);
+      drawImageEditor();
+    }
+
+    function loadImageIntoEditor(src) {
+      const image = new Image();
+      image.onload = () => {
+        editorSourceCanvas = document.createElement('canvas');
+        editorSourceCanvas.width = image.naturalWidth || image.width;
+        editorSourceCanvas.height = image.naturalHeight || image.height;
+        editorSourceCanvas.getContext('2d').drawImage(image, 0, 0);
+        editorOriginalCanvas = cloneCanvas(editorSourceCanvas);
+
+        resetImageEditor({ clearSource: false });
+        imageEditor.hidden = false;
+        drawImageEditor();
+      };
+
+      image.onerror = () => {
+        resetImageEditor();
+      };
+
+      image.src = src;
+    }
+
+    function loadSelectedImageIntoEditor(file) {
+      if (!file) {
+        resetImageEditor();
+        return;
+      }
+
+      resetImageEditor();
+      imageEditorObjectUrl = URL.createObjectURL(file);
+      loadImageIntoEditor(imageEditorObjectUrl);
+    }
+
+    async function getUploadFileFromEditor(originalFile) {
+      if (!imageEditorDirty || !imageEditorCanvas) {
+        return originalFile;
+      }
+
+      const baseName = originalFile.name.replace(/\.[^.]+$/, '');
+      const safeName = `${baseName}.jpg`;
+
+      const blob = await new Promise((resolve) => {
+        imageEditorCanvas.toBlob(resolve, 'image/jpeg', 0.92);
+      });
+
+      if (!blob) {
+        return originalFile;
+      }
+
+      return new File([blob], safeName, { type: 'image/jpeg' });
+    }
+
+    function fillProjectForm(projectKey, projectData) {
+      const projectKeyInput = document.getElementById('project-key');
+      const projectLabelInput = document.getElementById('project-label');
+      const pageTitleInput = document.getElementById('project-page-title');
+      const headerTitleInput = document.getElementById('project-header-title');
+      const headerSubtitleInput = document.getElementById('project-header-subtitle');
+
+      if (projectKeyInput) projectKeyInput.value = projectKey || '';
+      if (projectLabelInput) projectLabelInput.value = (projectData && projectData.label) || '';
+      if (pageTitleInput) pageTitleInput.value = (projectData && projectData.pageTitle) || '';
+      if (headerTitleInput) headerTitleInput.value = (projectData && projectData.headerTitle) || '';
+      if (headerSubtitleInput) headerSubtitleInput.value = (projectData && projectData.headerSubtitle) || '';
+    }
+
+    function getActiveProjectKey() {
+      const config = siteConfigCache || {};
+      const projects = config.projects || {};
+      const activeProject = typeof config.activeProject === 'string' ? config.activeProject.trim() : '';
+
+      if (activeProject && Object.prototype.hasOwnProperty.call(projects, activeProject)) {
+        return activeProject;
+      }
+
+      const keys = Object.keys(projects);
+      return keys.length > 0 ? keys[0] : '';
+    }
+
+    function parseTags(raw) {
+      const unique = {};
+      for (const part of String(raw || '').split(',')) {
+        const clean = part.trim().toLowerCase();
+        if (clean) {
+          unique[clean] = true;
+        }
+      }
+      return Object.keys(unique);
+    }
+
+    function titleFromFilename(filename) {
+      const base = String(filename || '').replace(/\.[^.]+$/, '');
+      return base
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim() || 'Foto';
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = value == null ? '' : String(value);
+      return div.innerHTML;
+    }
+
+    function clearUploadSelectionObjectUrls() {
+      for (const objectUrl of uploadSelectionObjectUrls) {
+        URL.revokeObjectURL(objectUrl);
+      }
+      uploadSelectionObjectUrls = [];
+    }
+
+    function renderUploadSelection(files) {
+      if (!uploadSelectionList) {
+        return;
+      }
+
+      clearUploadSelectionObjectUrls();
+      uploadMetadata = {};
+
+      if (!Array.isArray(files) || files.length === 0) {
+        uploadSelectionList.textContent = 'Noch keine Dateien ausgewaehlt.';
+        return;
+      }
+
+      const rows = files.map((file, index) => {
+        const objectUrl = URL.createObjectURL(file);
+        uploadSelectionObjectUrls.push(objectUrl);
+        const metaKey = `file_${index}`;
+        
+        if (!uploadMetadata[metaKey]) {
+          uploadMetadata[metaKey] = {
+            title: titleFromFilename(file.name),
+            description: '',
+            tags: ''
+          };
+        }
+
+        return `
+          <div class="upload-selection-item" data-index="${index}">
+            <div class="upload-selection-item-header">
+              <img src="${objectUrl}" alt="Vorschau ${index + 1}" loading="lazy">
+              <div>
+                <strong>${escapeHtml(file.name)}</strong><br>
+                <small>${Math.round(file.size / 1024)} KB</small>
+              </div>
+              <div class="upload-selection-item-toggle">▼</div>
+            </div>
+            <div class="upload-selection-item-fields">
+              <input type="text" class="upload-meta-title" placeholder="Titel (optional)" value="${escapeHtml(uploadMetadata[metaKey].title)}">
+              <textarea class="upload-meta-description" placeholder="Beschreibung (optional)">${escapeHtml(uploadMetadata[metaKey].description)}</textarea>
+              <input type="text" class="upload-meta-tags" list="photo-tags-suggestions" placeholder="Tags (komma-getrennt)" value="${escapeHtml(uploadMetadata[metaKey].tags)}">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      uploadSelectionList.innerHTML = rows;
+
+      // Event listeners für Expand/Collapse und Metadaten-Updates
+      uploadSelectionList.querySelectorAll('.upload-selection-item-header').forEach((header, index) => {
+        header.addEventListener('click', () => {
+          header.closest('.upload-selection-item').classList.toggle('expanded');
+        });
+      });
+
+      uploadSelectionList.querySelectorAll('.upload-selection-item').forEach((item) => {
+        const index = parseInt(item.dataset.index, 10);
+        const metaKey = `file_${index}`;
+
+        item.querySelector('.upload-meta-title').addEventListener('change', (e) => {
+          uploadMetadata[metaKey].title = e.target.value.trim();
+        });
+
+        item.querySelector('.upload-meta-description').addEventListener('change', (e) => {
+          uploadMetadata[metaKey].description = e.target.value.trim();
+        });
+
+        item.querySelector('.upload-meta-tags').addEventListener('change', (e) => {
+          uploadMetadata[metaKey].tags = e.target.value.trim();
+        });
+      });
+    }
+
+    function refreshTagSuggestions() {
+      if (!photoTagsSuggestions) {
+        return;
+      }
+
+      const unique = {};
+      if (Array.isArray(photosCache)) {
+        photosCache.forEach((photo) => {
+          if (!photo || !Array.isArray(photo.tags)) {
+            return;
+          }
+          photo.tags.forEach((tag) => {
+            const clean = String(tag || '').trim().toLowerCase();
+            if (clean) {
+              unique[clean] = true;
+            }
+          });
+        });
+      }
+
+      if (typeof allTags !== 'undefined' && Array.isArray(allTags)) {
+        allTags.forEach((tag) => {
+          const clean = String(tag || '').trim().toLowerCase();
+          if (clean) {
+            unique[clean] = true;
+          }
+        });
+      }
+
+      const options = Object.keys(unique).sort((a, b) => a.localeCompare(b));
+      photoTagsSuggestions.innerHTML = options.map((tag) => `<option value="${escapeHtml(tag)}"></option>`).join('');
+    }
+
+    function renderPhotosGallery() {
+      const gallery = document.getElementById('photos-gallery');
+      if (!gallery) return;
+
+      if (!Array.isArray(photosCache) || photosCache.length === 0) {
+        gallery.innerHTML = '<p style="text-align: center; color: #999; padding: 20px; grid-column: 1/-1;">Keine Fotos vorhanden.</p>';
+        return;
+      }
+
+      gallery.innerHTML = photosCache.map((photo) => {
+        const tagsHtml = Array.isArray(photo.tags) && photo.tags.length > 0
+          ? photo.tags.slice(0, 3).map(tag => `<div class="gallery-item-tag">${escapeHtml(tag)}</div>`).join('')
+          : '<div class="gallery-item-tag" style="opacity: 0.5;">keine Tags</div>';
+        
+        return `
+          <div class="gallery-item" onclick="editPhotoModal(${photo.id})">
+            <img src="../images/${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}" class="gallery-item-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22120%22%3E%3Crect fill=%22%23333%22 width=%22160%22 height=%22120%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2214%22%3EBild nicht gefunden%3C/text%3E%3C/svg%3E'">
+            <div class="gallery-item-info">
+              <div class="gallery-item-title">${escapeHtml(photo.title || 'Ohne Titel')}</div>
+              <div class="gallery-item-tags">${tagsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadPhotosForProject() {
+      const activeProject = getActiveProjectKey();
+      if (!activeProject) {
+        photosCache = [];
+        renderPhotosGallery();
+        refreshTagSuggestions();
+        return;
+      }
+      try {
+        const response = await fetch(`photos-manager.php?project=${encodeURIComponent(activeProject)}`);
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          photosCache = [];
+        } else {
+          photosCache = Array.isArray(payload.photos) ? payload.photos : [];
+        }
+      } catch (error) {
+        photosCache = [];
+      }
+
+      renderPhotosGallery();
+      refreshTagSuggestions();
+    }
+
+    function renderProjectSelect(config) {
+      const select = document.getElementById('project-select');
+      if (!select) {
+        return;
+      }
+      const projects = (config && config.projects) || {};
+      const active = (config && config.activeProject) || '';
+
+      const keys = Object.keys(projects);
+      select.innerHTML = keys.map((key) => {
+        const label = projects[key] && projects[key].label ? projects[key].label : key;
+        return `<option value="${key}">${label} (${key})</option>`;
+      }).join('');
+
+      if (active && keys.includes(active)) {
+        select.value = active;
+      }
+
+      const selectedKey = select.value || active || keys[0] || '';
+      fillProjectForm(selectedKey, projects[selectedKey] || null);
+    }
+
+    async function loadSiteConfig() {
+      const response = await fetch('site-config.php');
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) {
+        throw new Error(payload.message || 'Konfiguration konnte nicht geladen werden');
+      }
+      siteConfigCache = payload.config;
+      renderProjectSelect(siteConfigCache);
+      loadPhotosForProject();
+      return payload.config;
+    }
+
+    async function saveProjectConfig() {
+      const messageBox = document.getElementById('message-site-config');
+      const projectKey = sanitizeProjectKey(document.getElementById('project-key').value);
+      const label = document.getElementById('project-label').value.trim();
+      const pageTitle = document.getElementById('project-page-title').value.trim();
+      const headerTitle = document.getElementById('project-header-title').value.trim();
+      const headerSubtitle = document.getElementById('project-header-subtitle').value.trim();
+      const makeActive = document.getElementById('project-make-active').checked ? '1' : '0';
+
+      if (!projectKey || !label || !pageTitle || !headerTitle) {
+        showMessage(messageBox, '❌ Projekt-Schluessel, Name, Seitentitel und Header-Titel sind erforderlich', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('site-config.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            action: 'saveProject',
+            projectKey,
+            label,
+            pageTitle,
+            headerTitle,
+            headerSubtitle,
+            makeActive
+          })
+        });
+
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          showMessage(messageBox, `❌ ${payload.message || 'Speichern fehlgeschlagen'}`, 'error');
+          return;
+        }
+
+        siteConfigCache = payload.config;
+        renderProjectSelect(siteConfigCache);
+        showMessage(messageBox, '✓ Projekt und Header gespeichert', 'success');
+        loadPhotosForProject();
+      } catch (error) {
+        showMessage(messageBox, '❌ Server nicht erreichbar', 'error');
+      }
+    }
+
+    async function setActiveProject() {
+      const messageBox = document.getElementById('message-site-config');
+      const projectKey = document.getElementById('project-select').value;
+      if (!projectKey) {
+        showMessage(messageBox, '❌ Bitte ein Projekt auswaehlen', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('site-config.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ action: 'setActiveProject', projectKey })
+        });
+
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          showMessage(messageBox, `❌ ${payload.message || 'Aktivieren fehlgeschlagen'}`, 'error');
+          return;
+        }
+
+        siteConfigCache = payload.config;
+        renderProjectSelect(siteConfigCache);
+        showMessage(messageBox, '✓ Aktives Projekt gesetzt', 'success');
+        loadPhotosForProject();
+        refreshOriginalStatus();
+      } catch (error) {
+        showMessage(messageBox, '❌ Server nicht erreichbar', 'error');
+      }
+    }
+
+    function showMessage(container, text, type) {
+      if (!container) {
+        return;
+      }
+      container.textContent = text;
+      container.className = `message show ${type}`;
+      setTimeout(() => {
+        container.classList.remove('show');
+      }, 4000);
+    }
+
+    function getExpectedFilenames() {
+      if (Array.isArray(photosCache) && photosCache.length > 0) {
+        return [...new Set(photosCache.map(item => item && item.filename).filter(Boolean))];
+      }
+      if (Array.isArray(window.images)) {
+        return [...new Set(window.images.map(item => item && item.filename).filter(Boolean))];
+      }
+      return [];
+    }
+
+    function renderConsentFlags(consent) {
+      if (!consent || typeof consent !== 'object') {
+        return '-';
+      }
+      const labels = [
+        ['nonCommercial', 'nicht kommerziell'],
+        ['noModification', 'keine bearbeitung'],
+        ['privacyCompliant', 'datenschutz'],
+        ['photographerCredit', 'fotografin'],
+        ['legalAccepted', 'rechtlich ok']
+      ];
+      return labels
+        .filter(([key]) => Boolean(consent[key]))
+        .map(([, label]) => label)
+        .join(', ') || '-';
+    }
+
+    function escapeCell(value) {
+      const div = document.createElement('div');
+      div.textContent = value == null ? '' : String(value);
+      return div.innerHTML;
+    }
+
+    function renderSimpleTable(columns, rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        return 'Keine Eintraege vorhanden.';
+      }
+
+      const head = `<tr>${columns.map((col) => `<th>${escapeCell(col.label)}</th>`).join('')}</tr>`;
+      const body = rows.map((row) => {
+        return `<tr>${columns.map((col) => `<td>${escapeCell(col.value(row))}</td>`).join('')}</tr>`;
+      }).join('');
+
+      return `<table class="log-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    async function loadDownloadLogs() {
+      const messageBox = document.getElementById('message-download-logs');
+      const summary = document.getElementById('download-log-summary');
+      const consentWrap = document.getElementById('download-consent-table-wrap');
+      const successWrap = document.getElementById('download-success-table-wrap');
+      const pendingWrap = document.getElementById('download-pending-table-wrap');
+
+      try {
+        const response = await fetch('download-log-list.php', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        const payload = await response.json();
+
+        if (!response.ok || !payload.ok) {
+          showMessage(messageBox, `❌ ${payload.message || 'Download-Logs konnten nicht geladen werden'}`, 'error');
+          return;
+        }
+
+        lastDownloadLogPayload = payload;
+
+        const sum = payload.summary || {};
+        summary.innerHTML = `
+          <span class="status-pill">Einwilligungen: ${Number(sum.consentCount || 0)}</span>
+          <span class="status-pill ok">Downloads: ${Number(sum.downloadCount || 0)}</span>
+          <span class="status-pill ${Number(sum.pendingCount || 0) > 0 ? 'warn' : 'ok'}">Offen: ${Number(sum.pendingCount || 0)}</span>
+        `;
+
+        const consentCols = [
+          { label: 'Zeit', value: (r) => r.timestamp || '-' },
+          { label: 'E-Mail', value: (r) => r.email || '-' },
+          { label: 'Bild', value: (r) => r.filename || '-' },
+          { label: 'Einwilligungen', value: (r) => renderConsentFlags(r.consent) },
+          { label: 'Mail', value: (r) => r.mailSent ? 'gesendet' : 'nicht gesendet' }
+        ];
+
+        const downloadCols = [
+          { label: 'Zeit', value: (r) => r.timestamp || '-' },
+          { label: 'E-Mail', value: (r) => r.email || '-' },
+          { label: 'Bild', value: (r) => r.filename || '-' },
+          { label: 'Status', value: (r) => r.status || 'authorized' },
+          { label: 'Einwilligungen', value: (r) => renderConsentFlags(r.consent) }
+        ];
+
+        const pendingCols = [
+          { label: 'Seit', value: (r) => r.createdAt || '-' },
+          { label: 'Ablauf', value: (r) => r.expiresAt || '-' },
+          { label: 'E-Mail', value: (r) => r.email || '-' },
+          { label: 'Bild', value: (r) => r.filename || '-' },
+          { label: 'Versuche', value: (r) => Number(r.attempts || 0) }
+        ];
+
+        consentWrap.innerHTML = renderSimpleTable(consentCols, payload.consents || []);
+        successWrap.innerHTML = renderSimpleTable(downloadCols, payload.downloads || []);
+        pendingWrap.innerHTML = renderSimpleTable(pendingCols, payload.pending || []);
+
+        showMessage(messageBox, '✓ Download-Dokumentation geladen', 'success');
+      } catch (error) {
+        showMessage(messageBox, '❌ Server nicht erreichbar', 'error');
+      }
+    }
+
+    function buildDownloadLogReportHtml(payload) {
+      const summary = payload.summary || {};
+      const consentCols = [
+        { label: 'Zeit', value: (r) => r.timestamp || '-' },
+        { label: 'E-Mail', value: (r) => r.email || '-' },
+        { label: 'Bild', value: (r) => r.filename || '-' },
+        { label: 'Einwilligungen', value: (r) => renderConsentFlags(r.consent) },
+        { label: 'Mail', value: (r) => r.mailSent ? 'gesendet' : 'nicht gesendet' }
+      ];
+
+      const downloadCols = [
+        { label: 'Zeit', value: (r) => r.timestamp || '-' },
+        { label: 'E-Mail', value: (r) => r.email || '-' },
+        { label: 'Bild', value: (r) => r.filename || '-' },
+        { label: 'Status', value: (r) => r.status || 'authorized' },
+        { label: 'Einwilligungen', value: (r) => renderConsentFlags(r.consent) }
+      ];
+
+      const pendingCols = [
+        { label: 'Seit', value: (r) => r.createdAt || '-' },
+        { label: 'Ablauf', value: (r) => r.expiresAt || '-' },
+        { label: 'E-Mail', value: (r) => r.email || '-' },
+        { label: 'Bild', value: (r) => r.filename || '-' },
+        { label: 'Versuche', value: (r) => Number(r.attempts || 0) }
+      ];
+
+      return `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download-Dokumentation</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #1f1f1f; }
+    h1, h2 { margin: 0 0 12px; }
+    p { margin: 0 0 12px; }
+    .summary { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 24px; }
+    .pill { border: 1px solid #c41e3a; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 28px; font-size: 13px; }
+    th, td { text-align: left; border: 1px solid #d9d9d9; padding: 8px; vertical-align: top; }
+    th { background: #f5f5f5; }
+    .section { page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+  <h1>Download-Dokumentation</h1>
+  <p>Exportiert am ${escapeHtml(new Date().toLocaleString('de-DE'))}</p>
+  <div class="summary">
+    <span class="pill">Einwilligungen: ${Number(summary.consentCount || 0)}</span>
+    <span class="pill">Downloads: ${Number(summary.downloadCount || 0)}</span>
+    <span class="pill">Offen: ${Number(summary.pendingCount || 0)}</span>
+  </div>
+  <div class="section">
+    <h2>Einwilligungen & Codeversand</h2>
+    ${renderSimpleTable(consentCols, payload.consents || [])}
+  </div>
+  <div class="section">
+    <h2>Verifizierte Downloads</h2>
+    ${renderSimpleTable(downloadCols, payload.downloads || [])}
+  </div>
+  <div class="section">
+    <h2>Offene/ausstehende Codes</h2>
+    ${renderSimpleTable(pendingCols, payload.pending || [])}
+  </div>
+</body>
+</html>`;
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadDownloadDocumentation() {
+      const payload = lastDownloadLogPayload;
+      if (!payload || !payload.ok) {
+        alert('Bitte zuerst die Download-Dokumentation laden.');
+        return;
+      }
+
+      const html = buildDownloadLogReportHtml(payload);
+      downloadTextFile('download-dokumentation.html', html, 'text/html;charset=utf-8');
+    }
+
+    async function resetProjectData() {
+      const messageBox = document.getElementById('message-site-config');
+      const select = document.getElementById('project-select');
+      const activeProject = (siteConfigCache && siteConfigCache.activeProject) || (select && select.value) || '';
+
+      if (!activeProject) {
+        showMessage(messageBox, '❌ Kein aktives Projekt gefunden', 'error');
+        return;
+      }
+
+      const confirmed = confirm('Neues Projekt starten? Dabei werden alle Fotos, Tags und Bilddateien des aktuellen Projekts geloescht.');
+      if (!confirmed) {
+        return;
+      }
+
+      try {
+        const response = await fetch('site-config.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            action: 'resetProject',
+            projectKey: activeProject
+          })
+        });
+
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          showMessage(messageBox, `❌ ${payload.message || 'Projekt konnte nicht zurueckgesetzt werden'}`, 'error');
+          return;
+        }
+
+        siteConfigCache = payload.config;
+        renderProjectSelect(siteConfigCache);
+        await loadPhotosForProject();
+        refreshOriginalStatus();
+        showMessage(messageBox, `✓ Neues Projekt vorbereitet, ${Number(payload.deletedPhotos || 0)} Foto(s) geloescht`, 'success');
+      } catch (error) {
+        showMessage(messageBox, '❌ Server nicht erreichbar', 'error');
+      }
+    }
+
+    async function refreshOriginalStatus() {
+      const statusRow = document.getElementById('original-status-row');
+      const missingList = document.getElementById('original-missing-list');
+      if (!statusRow || !missingList) {
+        return;
+      }
+      const activeProject = (siteConfigCache && siteConfigCache.activeProject) || '';
+      const filenames = getExpectedFilenames();
+
+      if (filenames.length === 0) {
+        statusRow.innerHTML = '<span class="status-pill warn">Keine Galerie-Dateinamen gefunden</span>';
+        missingList.textContent = 'In js/data.js wurden keine Dateinamen gefunden.';
+        return;
+      }
+
+      try {
+        const response = await fetch('list-original-status.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ filenames, project: activeProject })
+        });
+
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          statusRow.innerHTML = '<span class="status-pill warn">Abgleich fehlgeschlagen</span>';
+          missingList.textContent = payload.message || 'Status konnte nicht geladen werden.';
+          return;
+        }
+
+        const allReady = payload.missingCount === 0;
+        statusRow.innerHTML = `
+          <span class="status-pill">Erwartet: ${payload.expectedCount}</span>
+          <span class="status-pill ok">Vorhanden: ${payload.presentCount}</span>
+          <span class="status-pill ${allReady ? 'ok' : 'warn'}">Fehlend: ${payload.missingCount}</span>
+        `;
+
+        if (payload.missingCount === 0) {
+          missingList.textContent = 'Alle erwarteten Originale sind vorhanden.';
+        } else {
+          missingList.textContent = payload.missing.join('\n');
+        }
+      } catch (error) {
+        statusRow.innerHTML = '<span class="status-pill warn">Server nicht erreichbar</span>';
+        missingList.textContent = 'Bitte die Seite ueber einen PHP-Server aufrufen.';
+      }
+    }
+
+    // Foto hinzufügen (einmaliger Upload inkl. Original + WEBP + Metadaten)
+    document.getElementById('add-photo').addEventListener('click', async () => {
+      const messageBox = document.getElementById('message-photos');
+      const protectOriginal = document.getElementById('protect-original')?.checked || false;
+      const fileInput = document.getElementById('photo-file');
+      const selectedFiles = Array.from(fileInput.files || []);
+      const activeProject = getActiveProjectKey();
+
+      if (selectedFiles.length === 0) {
+        showMessage(messageBox, '❌ Bitte eine JPG/JPEG-Datei auswaehlen', 'error');
+        return;
+      }
+
+      if (!activeProject) {
+        showMessage(messageBox, '❌ Bitte zuerst ein Projekt anlegen oder auswählen', 'error');
+        return;
+      }
+
+      const invalidFile = selectedFiles.find((file) => {
+        const lowerName = String(file.name || '').toLowerCase();
+        return !(lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg'));
+      });
+      if (invalidFile) {
+        showMessage(messageBox, `❌ Datei "${invalidFile.name}" ist nicht JPG/JPEG`, 'error');
+        return;
+      }
+
+      try {
+        let successCount = 0;
+        const errors = [];
+
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const originalFile = selectedFiles[i];
+          let uploadFile = originalFile;
+          if (selectedFiles.length === 1) {
+            uploadFile = await getUploadFileFromEditor(originalFile);
+          }
+
+          const metaKey = `file_${i}`;
+          const meta = uploadMetadata[metaKey] || {
+            title: titleFromFilename(originalFile.name),
+            description: '',
+            day: '',
+            tags: ''
+          };
+
+          // Update metadata from form fields if present
+          const titleField = document.querySelector(`[data-index="${i}"] .upload-meta-title`);
+          const descField = document.querySelector(`[data-index="${i}"] .upload-meta-description`);
+          const tagsField = document.querySelector(`[data-index="${i}"] .upload-meta-tags`);
+
+          if (titleField) meta.title = titleField.value.trim();
+          if (descField) meta.description = descField.value.trim();
+          if (tagsField) meta.tags = tagsField.value.trim();
+
+          const tagsList = parseTags(meta.tags);
+          const resolvedTitle = meta.title || titleFromFilename(originalFile.name);
+
+          const formData = new FormData();
+          formData.append('photoFile', uploadFile, uploadFile.name);
+          formData.append('title', resolvedTitle);
+          formData.append('description', meta.description);
+          formData.append('tags', tagsList.join(', '));
+          formData.append('project', activeProject);
+          formData.append('protectOriginal', protectOriginal ? '1' : '0');
+
+          const response = await fetch('upload-photo-entry.php', {
+            method: 'POST',
+            body: formData
+          });
+
+          const payload = await response.json();
+          if (!response.ok || !payload.ok) {
+            errors.push(`${originalFile.name}: ${payload.message || 'Upload fehlgeschlagen'}`);
+            continue;
+          }
+          successCount += 1;
+        }
+
+        if (successCount === 0) {
+          showMessage(messageBox, `❌ Kein Upload erfolgreich. ${errors[0] || ''}`.trim(), 'error');
+          return;
+        }
+
+        const modeText = protectOriginal
+          ? 'Original + WEBP + Metadaten'
+          : 'WEBP + Metadaten';
+        const successMsg = errors.length > 0
+          ? `✓ ${successCount}/${selectedFiles.length} Fotos gespeichert (${modeText}). Fehler: ${errors.length}`
+          : `✓ ${successCount} Foto(s) gespeichert (${modeText})`;
+        showMessage(messageBox, successMsg, 'success');
+
+        // Formular löschen
+        document.getElementById('photo-file').value = '';
+        document.getElementById('protect-original').checked = false;
+        renderUploadSelection([]);
+        resetImageEditor();
+
+        await loadPhotosForProject();
+      } catch (error) {
+        showMessage(messageBox, '❌ Server nicht erreichbar. Bitte ueber PHP-Server aufrufen.', 'error');
+      }
+    });
+
+
+
+
+
+    photoFileInput.addEventListener('change', (event) => {
+      const files = Array.from(event.target.files || []);
+      renderUploadSelection(files);
+
+      if (files.length === 1) {
+        loadSelectedImageIntoEditor(files[0]);
+        setImageEditorNote('Aenderungen werden nur auf den neuen Upload angewendet.');
+      } else {
+        resetImageEditor();
+        if (files.length > 1) {
+          setImageEditorNote('Bildbearbeitung ist nur bei Einzelupload aktiv.');
+        }
+      }
+    });
+
+    [imageBrightness, imageContrast, imageSaturation].forEach((slider) => {
+      slider.addEventListener('input', () => {
+        if (!editorSourceCanvas) {
+          return;
+        }
+        drawImageEditor();
+        setImageEditorDirty(true);
+      });
+    });
+
+    toggleCropModeButton.addEventListener('click', () => {
+      if (!editorSourceCanvas) {
+        return;
+      }
+      cropModeActive = !cropModeActive;
+      toggleCropModeButton.classList.toggle('is-active', cropModeActive);
+      imageEditorStage.classList.toggle('is-cropping', cropModeActive);
+      if (!cropModeActive) {
+        cropDragStart = null;
+        cropSelection = null;
+        imageCropBox.hidden = true;
+        applyCropButton.disabled = true;
+      }
+    });
+
+    imageEditorCanvas.addEventListener('mousedown', (event) => {
+      if (!cropModeActive || !editorSourceCanvas) {
+        return;
+      }
+      cropDragStart = getCanvasPoint(event);
+      cropSelection = {
+        x1: cropDragStart.x,
+        y1: cropDragStart.y,
+        x2: cropDragStart.x,
+        y2: cropDragStart.y
+      };
+      updateCropBox();
+    });
+
+    window.addEventListener('mousemove', (event) => {
+      if (!cropModeActive || !cropDragStart || !cropSelection) {
+        return;
+      }
+      const point = getCanvasPoint(event);
+      cropSelection.x2 = point.x;
+      cropSelection.y2 = point.y;
+      updateCropBox();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!cropModeActive) {
+        return;
+      }
+      cropDragStart = null;
+    });
+
+    applyCropButton.addEventListener('click', () => {
+      applyCropSelection();
+    });
+
+    resetImageEditorButton.addEventListener('click', () => {
+      if (!editorOriginalCanvas) {
+        return;
+      }
+      editorSourceCanvas = cloneCanvas(editorOriginalCanvas);
+      imageBrightness.value = '0';
+      imageContrast.value = '0';
+      imageSaturation.value = '0';
+      resetCropUi();
+      drawImageEditor();
+      setImageEditorDirty(false);
+    });
+
+    document.getElementById('refresh-download-logs').addEventListener('click', () => {
+      loadDownloadLogs();
+    });
+
+    document.getElementById('download-download-logs').addEventListener('click', () => {
+      downloadDownloadDocumentation();
+    });
+
+    const saveProjectButton = document.getElementById('save-project');
+    if (saveProjectButton) {
+      saveProjectButton.addEventListener('click', () => {
+        saveProjectConfig();
+      });
+    }
+
+    const setActiveProjectButton = document.getElementById('set-active-project');
+    if (setActiveProjectButton) {
+      setActiveProjectButton.addEventListener('click', () => {
+        setActiveProject();
+      });
+    }
+
+    const resetProjectButton = document.getElementById('reset-project-data');
+    if (resetProjectButton) {
+      resetProjectButton.addEventListener('click', () => {
+        resetProjectData();
+      });
+    }
+
+    const refreshOriginalStatusButton = document.getElementById('refresh-original-status');
+    if (refreshOriginalStatusButton) {
+      refreshOriginalStatusButton.addEventListener('click', () => {
+        refreshOriginalStatus();
+      });
+    }
+
+    const projectSelectElement = document.getElementById('project-select');
+    if (projectSelectElement) {
+      projectSelectElement.addEventListener('change', () => {
+        const selectedKey = projectSelectElement.value;
+        const projects = (siteConfigCache && siteConfigCache.projects) || {};
+        fillProjectForm(selectedKey, projects[selectedKey] || null);
+        loadPhotosForProject();
+        refreshOriginalStatus();
+      });
+    }
+
+    // ===== FOTOGALERIE & MODAL HANDLING =====
+    let currentEditingPhotoId = null;
+
+    function editPhotoModal(photoId) {
+      const photo = photosCache.find(p => Number(p.id) === photoId);
+      if (!photo) return;
+
+      currentEditingPhotoId = photoId;
+
+      // Modal füllen
+      document.getElementById('modal-photo-title').textContent = `Foto bearbeiten: ${escapeHtml(photo.title || 'Ohne Titel')}`;
+      document.getElementById('modal-photo-preview').innerHTML = `<img src="../images/${escapeHtml(photo.filename)}" alt="Foto" style="max-width: 100%; max-height: 400px; border-radius: 4px;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23333%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2216%22%3EBild nicht gefunden%3C/text%3E%3C/svg%3E'">`;
+      document.getElementById('modal-photo-title-input').value = photo.title || '';
+      document.getElementById('modal-photo-description').value = photo.description || '';
+      document.getElementById('modal-photo-tags').value = '';
+
+      // Tags als Chips anzeigen
+      renderModalTagChips(photo.tags || []);
+
+      // Modal anzeigen
+      document.getElementById('photo-editor-modal').style.display = 'flex';
+    }
+
+    function renderModalTagChips(tags) {
+      const container = document.getElementById('modal-tags-container');
+      if (!container) return;
+
+      container.innerHTML = Array.isArray(tags) && tags.length > 0
+        ? tags.map(tag => `
+            <div class="modal-tag-chip">
+              ${escapeHtml(tag)}
+              <button type="button" onclick="removeModalTag('${escapeHtml(tag)}')">×</button>
+            </div>
+          `).join('')
+        : '';
+    }
+
+    function removeModalTag(tag) {
+      const photo = photosCache.find(p => Number(p.id) === currentEditingPhotoId);
+      if (!photo || !Array.isArray(photo.tags)) return;
+      
+      photo.tags = photo.tags.filter(t => t !== tag);
+      renderModalTagChips(photo.tags);
+    }
+
+    // Event-Listener für Tag-Input im Modal
+    document.getElementById('modal-photo-tags').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+
+      const input = e.target;
+      const tag = input.value.trim().toLowerCase();
+      if (!tag) return;
+
+      const photo = photosCache.find(p => Number(p.id) === currentEditingPhotoId);
+      if (!photo) return;
+
+      if (!Array.isArray(photo.tags)) photo.tags = [];
+      if (!photo.tags.includes(tag)) {
+        photo.tags.push(tag);
+        renderModalTagChips(photo.tags);
+        input.value = '';
+      }
+    });
+
+    // Modal: Foto speichern
+    document.getElementById('modal-save-photo').addEventListener('click', async () => {
+      if (!currentEditingPhotoId) return;
+
+      const photo = photosCache.find(p => Number(p.id) === currentEditingPhotoId);
+      if (!photo) return;
+
+      const title = document.getElementById('modal-photo-title-input').value.trim();
+      if (!title) {
+        alert('Titel erforderlich');
+        return;
+      }
+
+      const description = document.getElementById('modal-photo-description').value.trim();
+      const activeProject = getActiveProjectKey();
+
+      if (!activeProject) {
+        alert('Bitte zuerst ein Projekt anlegen oder auswählen');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('id', String(photo.id));
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('tags', Array.isArray(photo.tags) ? photo.tags.join(', ') : '');
+      formData.append('project', activeProject);
+
+      try {
+        const response = await fetch('photos-manager.php', {
+          method: 'POST',
+          body: formData
+        });
+
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          alert(`Fehler: ${payload.message || 'Speichern fehlgeschlagen'}`);
+          return;
+        }
+
+        alert('Foto erfolgreich gespeichert');
+        document.getElementById('photo-editor-modal').style.display = 'none';
+        await loadPhotosForProject();
+      } catch (error) {
+        alert(`Fehler: ${error.message}`);
+      }
+    });
+
+    // Modal: Foto löschen
+    document.getElementById('modal-delete-photo').addEventListener('click', async () => {
+      if (!currentEditingPhotoId) return;
+
+      if (!confirm('Foto wirklich löschen? Dies kann nicht rückgängig gemacht werden.')) return;
+
+      const photo = photosCache.find(p => Number(p.id) === currentEditingPhotoId);
+      if (!photo) return;
+
+      const activeProject = getActiveProjectKey();
+
+      if (!activeProject) {
+        alert('Bitte zuerst ein Projekt anlegen oder auswählen');
+        return;
+      }
+
+      try {
+        const response = await fetch('photos-manager.php?action=delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            projectKey: activeProject,
+            photoId: photo.id
+          })
+        });
+
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) {
+          alert(`Fehler beim Löschen: ${payload.message || 'Unbekannt'}`);
+          return;
+        }
+
+        alert('Foto gelöscht');
+        document.getElementById('photo-editor-modal').style.display = 'none';
+        await loadPhotosForProject();
+      } catch (error) {
+        alert(`Fehler: ${error.message}`);
+      }
+    });
+
+    // Refresh-Button für Galerie
+    document.getElementById('refresh-photos-gallery').addEventListener('click', () => {
+      loadPhotosForProject();
+    });
+
+    // Modal schließen bei Klick außerhalb
+    document.getElementById('photo-editor-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'photo-editor-modal') {
+        e.target.style.display = 'none';
+      }
+    });
+
+    // Initial render
+    refreshOriginalStatus();
+    loadDownloadLogs();
+    loadSiteConfig();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "activeProject": "jodlerfest",
+  "projects": {
+    "jodlerfest": {
+      "label": "Jodlerfest",
+      "pageTitle": "Eidgenoessisches Jodlerfest Basel",
+      "headerTitle": "Eidgenoessisches Jodlerfest Basel 2026",
+      "headerSubtitle": "Eine Tradition voller Energie und Musik"
+    },
+    "weihnachtsmarkt": {
+      "label": "Weihnachtsmarkt",
+      "pageTitle": "Weihnachtsmarkt",
+      "headerTitle": "Weihnachtsmarkt 2026",
+      "headerSubtitle": "Lichter, Begegnungen und winterliche Atmosphaere"
+    }
+  }
+}

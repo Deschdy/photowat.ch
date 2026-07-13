@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fotoprojekt</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div>
+        <h1 id="site-header-title">Fotografien von Angelika Pulfer</h1>
+        <p id="site-header-subtitle" class="subtitle">Eine interaktive Tag-Wolke</p>
+      </div>
+      <nav>
+        <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-label="Menü öffnen">☰</button>
+        <div id="menu-panel" class="menu-panel" aria-hidden="true">
+          <button id="close-menu" class="menu-close" type="button" aria-label="Menü schließen">×</button>
+          <a href="#" class="nav-link" id="about-link">Über</a>
+          <a href="admin/admin-new.html" class="nav-link">Admin</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="universe-container"></div>
+    <button id="filter-btn" class="filter-btn" type="button" aria-label="Filter öffnen">🏷️ Filter</button>
+    
+        <div class="universe-hint">
+          <p>Klicke auf ein Wort. Schau die Fotos an. Lade Fotos herunter.</p>
+        </div>
+    
+    <div class="filter-panel" aria-hidden="true">
+      <div class="filter-panel-header">
+        <h3>🏷️ Filter</h3>
+        <button id="close-filter" class="close-filter" aria-label="Filter schließen">×</button>
+      </div>
+      <div id="tag-container" class="tag-list">
+        <!-- Tags werden dynamisch eingefügt -->
+      </div>
+      <button id="clear-filters">Filter zurücksetzen</button>
+    </div>
+
+    <section id="about-panel" class="about-panel" aria-hidden="true">
+      <div class="about-panel-inner">
+        <button id="close-about" class="menu-close" type="button" aria-label="Über schließen">×</button>
+        <h2>Über mich</h2>
+        <p>
+          Ich bin Angelika Pulfer und arbeite seit vielen Jahren mit Fotografie,
+          Grafik und künstlerischen Verfahren. Meine Arbeiten entstehen aus
+          Beobachtung, Experiment und dem Interesse an Atmosphäre, Struktur und
+          Erzählmomenten im Alltag.
+        </p>
+        <p>
+          Dieses Projekt dient als persönliche Fotografiewebsite mit kuratierter
+          Präsentation und optionaler Downloadfreigabe für ausgewählte Bilder.
+        </p>
+
+        <h2>Impressum, Datenschutz und Urheberrecht</h2>
+        <p><strong>Verantwortlich für den Inhalt dieser Website</strong></p>
+        <p>
+          Angelika Pulfer<br>
+          4055 Basel<br>
+          Bungestrasse 10<br>
+          Schweiz
+        </p>
+
+        <p><strong>Kontakt</strong></p>
+        <p>
+          E-Mail:
+          <a href="mailto:mail@experimentalapproa.ch">mail@experimentalapproa.ch</a>
+        </p>
+
+        <p><strong>Urheberrecht</strong></p>
+        <p>
+          Die auf dieser Website veröffentlichten Inhalte, Werke, Bilder, Texte
+          sowie das Webdesign unterliegen, sofern nicht anders gekennzeichnet,
+          dem Urheberrecht von Angelika Pulfer. Jede Vervielfältigung,
+          Bearbeitung, Verbreitung oder Nutzung außerhalb der gesetzlichen
+          Schranken bedarf der vorherigen schriftlichen Zustimmung.
+        </p>
+
+        <p><strong>Datenschutz</strong></p>
+        <p>
+          Diese Website wird im Einklang mit dem Schweizer Datenschutzgesetz
+          (revDSG) betrieben. Beim Besuch können technische Daten in
+          Server-Logfiles erfasst werden, z. B. IP-Adresse, Datum/Uhrzeit,
+          aufgerufene Seiten sowie Browserinformationen. Diese Daten dienen der
+          sicheren und stabilen Bereitstellung der Website.
+        </p>
+        <p>
+          Für die Downloadfreigabe werden die eingegebene E-Mail-Adresse, die
+          abgegebenen Einwilligungen, der Versand des Verifizierungscodes und
+          der verifizierte Download serverseitig gespeichert. Die Speicherung
+          dient ausschliesslich der technischen Freigabe, der Nachvollziehbarkeit
+          und der Dokumentation des Downloadvorgangs.
+        </p>
+        <p>
+          Es werden keine Tracking-Cookies für Marketingzwecke eingesetzt.
+          Lokale Browser-Einstellungen können für Komfortfunktionen genutzt
+          werden und bleiben auf dem Endgerät.
+        </p>
+
+        <p><strong>Haftungsausschluss</strong></p>
+        <p>
+          Die Inhalte werden mit Sorgfalt erstellt. Für Vollständigkeit,
+          Richtigkeit und Aktualität wird keine Gewähr übernommen.
+        </p>
+
+      </div>
+    </section>
+
+  </main>
+
+  <div class="site-credit">@ 2026 Angelika Pulfer - Webdesign und Content</div>
+
+  <!-- Scripts -->
+  <script>
+    const ASSET_VERSION = '20260622-consent-1';
+
+    function versionedAsset(src) {
+      if (src.indexOf('?') >= 0) {
+        return `${src}&v=${encodeURIComponent(ASSET_VERSION)}`;
+      }
+      return `${src}?v=${encodeURIComponent(ASSET_VERSION)}`;
+    }
+
+    function loadScript(src, onSuccess, onError) {
+      const script = document.createElement('script');
+      script.src = versionedAsset(src);
+      script.onload = onSuccess || (() => {});
+      script.onerror = onError || (() => {});
+      document.head.appendChild(script);
+    }
+
+    function hasDataGlobals() {
+      try {
+        return typeof images !== 'undefined'
+          && Array.isArray(images)
+          && typeof allTags !== 'undefined'
+          && Array.isArray(allTags);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function bootUniverse() {
+      loadScript('js/universe.js');
+    }
+
+    let resolveDataReady;
+    window.__dataReady = new Promise((resolve) => {
+      resolveDataReady = resolve;
+    });
+
+    function finishDataBoot() {
+      resolveDataReady(hasDataGlobals());
+      bootUniverse();
+    }
+
+    const isLocalNoPhp = window.location.protocol === 'file:' || window.location.port === '5500';
+    if (isLocalNoPhp) {
+      loadScript('js/data.js', finishDataBoot);
+    } else {
+      loadScript(versionedAsset('data.php'), () => {
+        if (hasDataGlobals()) {
+          finishDataBoot();
+          return;
+        }
+        loadScript('js/data.js', finishDataBoot);
+      }, () => {
+        loadScript('js/data.js', finishDataBoot);
+      });
+    }
+  </script>
+
+  <script>
+    // Füge Tags in den Filter-Container ein
+    document.addEventListener('DOMContentLoaded', () => {
+      const headerEl = document.querySelector('header');
+
+      function syncHeaderClearance() {
+        if (!headerEl) {
+          return;
+        }
+        const height = Math.ceil(headerEl.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--header-clearance', `${height + 8}px`);
+      }
+
+      syncHeaderClearance();
+      window.addEventListener('resize', syncHeaderClearance);
+
+      if (window.siteConfig && window.siteConfig.project) {
+        const project = window.siteConfig.project;
+        const titleEl = document.getElementById('site-header-title');
+        const subtitleEl = document.getElementById('site-header-subtitle');
+
+        if (project.pageTitle) {
+          document.title = project.pageTitle;
+        }
+        if (titleEl && project.headerTitle) {
+          titleEl.textContent = project.headerTitle;
+        }
+        if (subtitleEl) {
+          subtitleEl.textContent = project.headerSubtitle || '';
+        }
+      }
+
+      syncHeaderClearance();
+
+      const container = document.getElementById('tag-container');
+
+      function renderTagButtons() {
+        if (!container) {
+          return;
+        }
+        const tagsFromData = (typeof allTags !== 'undefined' && Array.isArray(allTags)) ? allTags : [];
+        container.innerHTML = '';
+        tagsFromData.forEach(tag => {
+          const btn = document.createElement('button');
+          btn.className = 'tag-button';
+          btn.textContent = tag;
+          btn.dataset.tag = tag;
+          container.appendChild(btn);
+        });
+      }
+
+      if (window.__dataReady && typeof window.__dataReady.then === 'function') {
+        window.__dataReady.then(() => {
+          renderTagButtons();
+        });
+      } else {
+        renderTagButtons();
+      }
+
+      // Mobile Filter Toggle
+      const filterPanel = document.querySelector('.filter-panel');
+      const filterBtn = document.getElementById('filter-btn');
+      const closeFilterBtn = document.getElementById('close-filter');
+      const menuBtn = document.getElementById('menu-btn');
+      const menuPanel = document.getElementById('menu-panel');
+      const closeMenuBtn = document.getElementById('close-menu');
+      const aboutLink = document.getElementById('about-link');
+      const aboutPanel = document.getElementById('about-panel');
+      const closeAboutBtn = document.getElementById('close-about');
+      const universe = document.getElementById('universe-container');
+      const hint = document.querySelector('.universe-hint');
+
+      function setFilterPanel(open) {
+        filterPanel.classList.toggle('open', open);
+        filterPanel.setAttribute('aria-hidden', String(!open));
+      }
+
+      function setMenu(open) {
+        menuPanel.classList.toggle('open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuPanel.setAttribute('aria-hidden', String(!open));
+      }
+
+      function setAbout(open) {
+        aboutPanel.classList.toggle('open', open);
+        aboutPanel.setAttribute('aria-hidden', String(!open));
+      }
+
+      function hideHint() {
+        if (hint) {
+          hint.classList.add('hide');
+        }
+      }
+
+      filterBtn.addEventListener('click', () => {
+        hideHint();
+        setFilterPanel(!filterPanel.classList.contains('open'));
+      });
+
+      closeFilterBtn.addEventListener('click', () => {
+        hideHint();
+        setFilterPanel(false);
+      });
+
+      menuBtn.addEventListener('click', () => {
+        hideHint();
+        setMenu(!menuPanel.classList.contains('open'));
+      });
+
+      closeMenuBtn.addEventListener('click', () => {
+        hideHint();
+        setMenu(false);
+      });
+
+      aboutLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        hideHint();
+        setMenu(false);
+        setAbout(true);
+      });
+
+      closeAboutBtn.addEventListener('click', () => {
+        hideHint();
+        setAbout(false);
+      });
+
+      // Filter panel schließen, wenn man auf die Canvas klickt (mobile)
+      universe.addEventListener('click', () => {
+        hideHint();
+        if (window.innerWidth <= 768) {
+          setFilterPanel(false);
+        }
+      });
+
+      // Filter panel schließen, wenn man einen Tag klickt
+      if (container) {
+        container.addEventListener('click', (event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement) || !target.classList.contains('tag-button')) {
+            return;
+          }
+          hideHint();
+          setTimeout(() => {
+            if (window.innerWidth <= 768) {
+              filterPanel.classList.remove('open');
+            }
+          }, 100);
+        });
+      }
+    });
+  </script>
+  
+  <script>
+    // Suche im Root nach einem passenden Hintergrundbild in mehreren Varianten
+    (function(){
+      const baseNames = [
+        'DSCF1107_V2',
+        'dscf1107_v2',
+        'DSCF1107',
+        'dscf1107'
+      ];
+      const exts = ['.webp', '.jpg', '.jpeg', '.png'];
+      const candidates = [];
+      baseNames.forEach(b => exts.forEach(e => candidates.push(b + e)));
+
+      let i = 0;
+      function tryNext(){
+        if (i >= candidates.length) return;
+        const candidate = candidates[i++];
+        const img = new Image();
+        img.onload = function(){
+          document.body.classList.add('has-bg');
+          document.body.style.setProperty('--bg-image', `url('${candidate}')`);
+        };
+        img.onerror = function(){ tryNext(); };
+        img.src = candidate;
+      }
+      tryNext();
+    })();
+  </script>
+</body>
+</html>
